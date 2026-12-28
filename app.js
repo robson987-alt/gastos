@@ -1,7 +1,7 @@
 /* Telas e toques. As contas ficam em calculo.js, as sugestões em dicas.js e os dados em dados.js. */
 (() => {
 'use strict';
-const VERSAO = '2.0';
+const VERSAO = '2.1';
 const { CATS, CATS_ENTRA, TIPOS, brl, brl0, r2, somaMes, difMes, diasNoMes, mesDe, nomeMes, mesCurto, nomeDia, valorEm } = Calc;
 const $ = id => document.getElementById(id), esc = Graf.esc, D = Dados.D;
 const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
