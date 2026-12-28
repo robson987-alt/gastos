@@ -71,7 +71,7 @@ return {
     await script('nuvem/firebase-app-compat.js'); await script('nuvem/firebase-auth-compat.js'); await script('nuvem/firebase-firestore-compat.js');
     firebase.initializeApp(firebaseConfig); auth = firebase.auth(); auth.languageCode = 'pt-BR'; db = firebase.firestore();
     db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
-    auth.onAuthStateChanged(u => { calar(); usuario = u; Object.assign(D, { gastos: [], contas: [], ajustes: limparAjustes() }); if (u) ouvir(); ev.sessao(u ? { email: u.email, verificado: u.emailVerified } : null); });
+    auth.onAuthStateChanged(u => { calar(); usuario = u; Object.assign(D, { gastos: [], contas: [], ajustes: limparAjustes() }); if (u) ouvir(); ev.sessao(u ? { email: u.email } : null); });
   },
 
   gravar(l, o) { const x = limpo(l, o); if (!x) throw new Error('dado inválido'); if (nuvem) enviar(col(l).doc(x.id).set(cru(x))); else { trocar(l, x.id, x); mudou(); } },
@@ -96,7 +96,7 @@ return {
   guardarAparelho() { const c = localStorage.getItem(CH); if (c) { localStorage.setItem(CH + '-antes-do-login', c); localStorage.removeItem(CH); } },
 
   entrar: (e, s) => auth.signInWithEmailAndPassword(e, s),
-  async criar(e, s) { const c = await auth.createUserWithEmailAndPassword(e, s); c.user.sendEmailVerification().catch(() => {}); return c; },
+  criar: (e, s) => auth.createUserWithEmailAndPassword(e, s),
   recuperar: e => auth.sendPasswordResetEmail(e),
   async sair() { const ok = await Promise.race([db.waitForPendingWrites().then(() => true), new Promise(r => setTimeout(() => r(false), 4000))]); if (!ok) return false; calar(); await auth.signOut(); await esquecer(); return true; },
   async apagarConta(senha) {

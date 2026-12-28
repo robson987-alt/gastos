@@ -20,7 +20,7 @@ No ar em https://robson987-alt.github.io/gastos/
 
 ## Publicar uma versão nova
 
-1. Mude o número em `sw.js` (`gasto-13`) e nos `?v=13` do `index.html`.
+1. Mude o número em `sw.js` (`gasto-14`) e nos `?v=14` do `index.html`.
 2. Rode `node testes/regras.js`.
 3. Envie para a branch `main`. Os aparelhos se atualizam sozinhos.
 

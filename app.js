@@ -1,7 +1,7 @@
 /* Telas e toques. As contas ficam em calculo.js, as sugestões em dicas.js e os dados em dados.js. */
 (() => {
 'use strict';
-const VERSAO = '2.1';
+const VERSAO = '2.2';
 const { CATS, CATS_ENTRA, TIPOS, brl, brl0, r2, somaMes, difMes, diasNoMes, mesDe, nomeMes, mesCurto, nomeDia, valorEm } = Calc;
 const $ = id => document.getElementById(id), esc = Graf.esc, D = Dados.D;
 const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -628,7 +628,7 @@ Dados.abrir({
     S.sessao = s; document.body.classList.remove('abrindo');
     $('aviso').hidden = true;
     if (!s) { $('app').hidden = true; $('guia').hidden = true; $('porta').hidden = false; S.mexeu = false; if (Dados.doAparelho()) S.entrarComo(true); return; }
-    if (Dados.nuvem) { $('porta').hidden = true; if (s.verificado === false) avisar('Enviamos um link para confirmar seu e-mail. Veja também o spam.'); }
+    if (Dados.nuvem) $('porta').hidden = true;
     decidir();
     const a = new URLSearchParams(location.search).get('a'); if (a) { history.replaceState(null, '', location.pathname); if (!$('app').hidden) abrirGasto(); }
   },
