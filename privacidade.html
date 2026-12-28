@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Privacidade</title><meta name="theme-color" content="#1740c9"><link rel="icon" href="icones/icone-192.png"><link rel="stylesheet" href="estilo.css">
+<style>header{background:var(--azul);color:#fff;padding:calc(var(--alto) + 14px) 0 26px;--foco:#fff}header h1{font-size:32px;font-weight:800;line-height:1.1;margin-top:18px}header a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}main{padding-bottom:60px;font-size:17px;line-height:1.55}main h2{font-size:20px;margin:28px 0 6px}</style></head>
+<body><header><div class="miolo"><a href="./">Voltar ao app</a><h1>Privacidade</h1></div></header>
+<main class="miolo">
+<h2>O que você anota</h2><p>Gastos, entradas, contas, valores e datas. Isso serve só para o app funcionar para você.</p>
+<h2>Fotos</h2><p>A foto do comprovante é lida no seu próprio aparelho. Ela não é enviada nem guardada.</p>
+<h2>Onde ficam os dados</h2>
+<p data-modo="aparelho">Só no seu aparelho. Ninguém mais tem acesso, nem quem fez o app. Se você apagar o app ou limpar o navegador, os dados somem, então guarde uma cópia de vez em quando em Ajustes.</p>
+<p data-modo="nuvem">No Firebase, um serviço do Google, ligados à sua conta. Guardamos também seu e-mail, para você entrar. O Google cuida da senha, e nós não vemos qual é. Quem administra o app tem acesso técnico ao banco de dados. Não vendemos seus dados.</p>
+<h2>Seus direitos</h2><p>Você pode ver, corrigir, copiar e apagar tudo quando quiser, em Ajustes.</p>
+<h2>Contato</h2><p id="contato">Fale com quem enviou o link do app.</p>
+</main>
+<script src="config.js"></script><script>
+const nuvem=typeof firebaseConfig!=='undefined'&&!!(firebaseConfig.apiKey&&firebaseConfig.projectId);
+document.querySelectorAll('[data-modo]').forEach(p=>p.hidden=(p.dataset.modo==='nuvem')!==nuvem);
+if(typeof CONTATO==='string'&&CONTATO)document.getElementById('contato').textContent=CONTATO;
+</script></body></html>

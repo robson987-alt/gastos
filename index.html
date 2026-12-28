@@ -1,147 +1,190 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Foto do gasto</title>
-<meta name="description" content="Controle de gastos por foto, direto no celular. Sem cadastro.">
-<meta name="theme-color" content="#1450c8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10151c);--ink:light-dark(#15202b,#eef3f8);--mut:light-dark(#53616f,#a9b6c3);--line:light-dark(#dde3e9,#2b3541);--soft:light-dark(#f1f4f7,#1b232d);--in:light-dark(#0b7a3e,#5fd495);--out:light-dark(#c42b2b,#ff8a80);--blue:#1450c8;--red:#b3261e}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
-button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:var(--soft);font-weight:600}
-:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
-h1,h2{margin:0;line-height:1.1}h2{font-size:20px;margin:28px 0 8px}.w{max-width:760px;margin:auto;padding-inline:16px}.mut{color:var(--mut);font-size:14px}.in{color:var(--in)}.out{color:var(--out)}[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<style>
-#hero{background:var(--blue);color:#fff;padding:14px 0 28px}#hero.neg{background:var(--red)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px}.top b{font-weight:800}.mes{display:flex;align-items:center}.mes button{background:none;color:#fff;font-size:24px;padding:0 14px}.mes span{min-width:92px;text-align:center;font-weight:600}
-#sobra{font-size:clamp(42px,12vw,64px);font-weight:800;letter-spacing:-.02em;margin:2px 0}
-#hero p{margin:0}.acts{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin-top:20px}.acts button{min-height:60px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}#foto{background:#fff;color:#15202b}#digitar{background:rgba(255,255,255,.18);color:#fff}
-</style>
-<header id="hero"><div class="w"><div class="top"><b>Foto do gasto</b><div class="mes"><button id="ant" aria-label="Mês anterior">‹</button><span id="mesn"></span><button id="prox" aria-label="Próximo mês">›</button></div></div>
-<p id="rot">Sobra no mês</p><h1 id="sobra">R$ 0,00</h1><p id="dia">Carregando seus dados…</p>
-<div class="acts"><button id="foto"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto do gasto</button><button id="digitar">Digitar</button></div>
-<input id="arq" type="file" accept="image/*" hidden></div></header>
-<style>
-main section{padding-top:4px}.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;font-weight:400}.row>span:first-child{flex:1}.row small{display:block;color:var(--mut);font-size:14px}.row b{white-space:nowrap}
-.bar{margin:12px 0}.bar div{display:flex;justify-content:space-between;gap:8px}.bar i{display:block;height:18px;border-radius:0 6px 6px 0;margin-top:4px;min-width:2px}.vazio{background:var(--soft);border-radius:12px;padding:18px;margin:12px 0}
-nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px max(6px,env(safe-area-inset-bottom))}nav button{flex:1;max-width:220px;background:none;color:var(--mut);min-height:52px}nav button[aria-current]{color:var(--ink);background:var(--soft)}
-#aviso{background:#ffd54a;color:#15202b;padding:10px 0}.cab{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-top:24px}.cab h2{margin:0}
-#busca{width:100%;margin-top:12px}input,select{min-height:46px;border:1px solid var(--mut);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
-</style>
-<div id="aviso" role="status" hidden><div class="w"></div></div>
-<style>#inst{background:var(--soft);border-radius:14px;padding:14px 16px;margin-top:16px}#inst p{margin:4px 0 0;font-size:15px}#inst .pe{margin-top:12px}</style>
-<main class="w">
-<div id="inst" hidden><b>Coloque o app na tela do celular</b><p id="instp"></p><div class="pe"><button id="depois">Agora não</button><button id="instalar" class="ok" hidden>Instalar</button></div></div>
-<section id="v-inicio"><h2>Entra e sai</h2><div id="es"></div><h2>Para onde vai</h2><div id="cats"></div><h2>Próximos meses</h2><div id="prev"></div></section>
-<section id="v-gastos" hidden><div class="cab"><h2>Lançamentos</h2><span id="tot" class="mut"></span></div><input id="busca" type="search" placeholder="Buscar gasto" aria-label="Buscar gasto"><div id="lista"></div></section>
-<section id="v-contas" hidden><div class="cab"><h2>Contas do mês</h2><button id="nova">Nova conta</button></div><p class="mut">Repetem todo mês até a data final. Toque para mudar.</p><div id="contas"></div><h2>Cópia de segurança</h2><p class="mut">Seus dados ficam só neste aparelho. Guarde uma cópia de vez em quando: se você trocar de celular ou limpar o navegador, só ela traz tudo de volta.</p><div class="pe"><button id="guardar">Guardar cópia</button><button id="trazer">Restaurar cópia</button></div><input id="copia" type="file" accept=".json,application/json" hidden></section>
-</main>
-<nav><button data-v="inicio">Início</button><button data-v="gastos">Lançamentos</button><button data-v="contas">Contas</button></nav>
-<style>
-dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 20px));max-height:88dvh;padding:20px;overflow:auto}dialog::backdrop{background:rgba(5,10,18,.6)}dialog h2{margin:0 0 8px}
-label{display:block;font-size:14px;font-weight:600;margin-top:12px}label input,label select{display:block;width:100%;margin-top:4px;font-weight:400}.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}.item{border-bottom:1px solid var(--line);padding:4px 0 16px}.item button{margin-top:12px}.pe{display:flex;gap:10px;margin-top:18px}.pe button{flex:1}.ok{background:var(--blue)!important;color:#fff}.rep{background:#ffd54a;color:#15202b;border-radius:8px;padding:6px 10px;font-size:14px;margin:10px 0 0}#prevfoto{max-width:100%;max-height:180px;border-radius:10px;display:block;margin:auto}
-#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:12px;width:max-content;max-width:92vw}#toast button{background:none;color:inherit;text-decoration:underline}
-</style>
-<dialog id="dlg" aria-labelledby="dt"><form id="f"><h2 id="dt"></h2><img id="prevfoto" alt="Foto enviada" hidden><p id="msg" class="mut" role="status"></p><div id="itens"></div><div class="pe"><button type="button" id="cancelar">Cancelar</button><button type="button" id="apagar" class="out">Apagar</button><button class="ok" id="salvar">Salvar</button></div></form></dialog>
-<div id="toast" role="status" hidden><span></span><button>Desfazer</button></div>
-<script src="leitor/ler.js"></script>
-<script>
-{
-const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),pad=n=>String(n).padStart(2,'0');
-const lerValor=s=>{if(typeof s==='number')return s;s=String(s||'').replace(/[^\d.,-]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return Math.round(parseFloat(s)*100)/100};
-const hoje=()=>{const d=new Date;return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-const soma=(m,n)=>{let [a,b]=m.split('-').map(Number);b+=n-1;a+=Math.floor(b/12);return a+'-'+pad((b%12+12)%12+1)};
-const nomeMes=(m,l)=>{const [a,b]=m.split('-');return new Date(a,b-1,1).toLocaleDateString('pt-BR',l?{month:'long'}:{month:'short',year:'numeric'}).replace(/ de |\./g,' ').replace(/\s+/g,' ').trim()};
-const dataBR=d=>d.split('-').reverse().slice(0,2).join('/');
-const CATS=['Mercado','Alimentação','Transporte','Farmácia e saúde','Casa','Lazer','Outros'],TIPOS={entra:'Entrada',fixa:'Conta fixa',divida:'Dívida ou parcela',cartao:'Fatura de cartão'};
-let gastos=[],contas=[],mes='',view='inicio',mexeu=false,modo='',draft=[],antigo=null,ctrl=null,tt=0,CH='foto-do-gasto';
+<meta name="description" content="Fotografe o comprovante e veja quanto ainda dá para gastar no mês. Contas, parcelas e cartão em um lugar só.">
+<meta name="theme-color" content="#1740c9">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gastos">
+<meta property="og:title" content="Foto do gasto">
+<meta property="og:description" content="Fotografe o comprovante e veja quanto ainda dá para gastar no mês.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://robson987-alt.github.io/gastos/">
+<meta property="og:image" content="https://robson987-alt.github.io/gastos/icones/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icones/abre-1320x2868.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icones/abre-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icones/abre-1260x2736.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icones/abre-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icones/abre-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icones/abre-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icones/abre-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icones/abre-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icones/abre-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icones/abre-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icones/abre-750x1334.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icones/abre-1242x2208.png">
+<link rel="preload" href="fonte/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css?v=10">
+</head>
+<body class="abrindo">
+<svg width="0" height="0" class="fora" aria-hidden="true"><defs><symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-calendar-check" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="m9 15 2 2 4-4" /></symbol><symbol id="i-scroll-text" viewBox="0 0 24 24"><path d="M15 12h-5" /><path d="M15 8h-5" /><path d="M19 17V5a2 2 0 0 0-2-2H4" /><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" /></symbol><symbol id="i-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /><circle cx="12" cy="13" r="3" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-delete" viewBox="0 0 24 24"><path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" /><path d="m12 9 6 6" /><path d="m18 9-6 6" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2v13" /><path d="m16 6-4-4-4 4" /><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></symbol><symbol id="i-square-plus" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M8 12h8" /><path d="M12 8v8" /></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol><symbol id="i-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol><symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></symbol><symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></symbol><symbol id="i-shopping-cart" viewBox="0 0 24 24"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" /><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" /><circle cx="18" cy="20" r="2" /><circle cx="8" cy="20" r="2" /></symbol><symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" /></symbol><symbol id="i-bus" viewBox="0 0 24 24"><path d="M8 6v6" /><path d="M15 6v6" /><path d="M2 12h19.6" /><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" /><circle cx="7" cy="18" r="2" /><path d="M9 18h5" /><circle cx="16" cy="18" r="2" /></symbol><symbol id="i-heart-pulse" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /><path d="M13 5v2" /><path d="M13 17v2" /><path d="M13 11v2" /></symbol><symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M16 10a4 4 0 0 1-8 0" /><path d="M3.103 6.034h17.794" /><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" /></symbol><symbol id="i-shapes" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z" /><rect x="3" y="14" width="7" height="7" rx="1" /><circle cx="17.5" cy="17.5" r="3.5" /></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" /></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol><symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2" /><circle cx="12" cy="12" r="2" /><path d="M6 12h.01M18 12h.01" /></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></symbol><symbol id="i-droplets" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05" /><path d="M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></symbol><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01" /><path d="M2 8.82a15 15 0 0 1 20 0" /><path d="M5 12.859a10 10 0 0 1 14 0" /><path d="M8.5 16.429a5 5 0 0 1 7 0" /></symbol><symbol id="i-credit-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2" /><line x1="2" x2="22" y1="10" y2="10" /><path d="M6 14h2" /></symbol><symbol id="i-graduation-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol><symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /><path d="m2.5 21.5 1.4-1.4" /><path d="m20.1 3.9 1.4-1.4" /><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /><path d="m9.6 14.4 4.8-4.8" /></symbol><symbol id="i-tv" viewBox="0 0 24 24"><path d="m17 2-5 5-5-5" /><rect width="20" height="15" x="2" y="7" rx="2" /></symbol><symbol id="i-smile" viewBox="0 0 24 24"><path d="M15 10V9" /><path d="M16.472 15a6 6 0 0 1-8.943 0" /><path d="M9 10V9" /><circle cx="12" cy="12" r="10" /></symbol><symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></symbol><symbol id="i-fuel" viewBox="0 0 24 24"><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5" /><path d="M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16" /><path d="M2 21h13" /><path d="M3 9h11" /></symbol><symbol id="i-paw-print" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2" /><circle cx="18" cy="8" r="2" /><circle cx="20" cy="16" r="2" /><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045q-.64-2.065-2.7-2.705A3.5 3.5 0 0 1 5.5 10Z" /></symbol><symbol id="i-baby" viewBox="0 0 24 24"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5" /><path d="M15 12h.01" /><path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1" /><path d="M9 12h.01" /></symbol><symbol id="i-church" viewBox="0 0 24 24"><path d="M10 9h4" /><path d="M12 7v5" /><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9" /><path d="M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14" /></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></symbol><symbol id="i-hand-coins" viewBox="0 0 24 24"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17" /><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9" /><path d="m2 16 6 6" /><circle cx="16" cy="9" r="2.9" /><circle cx="6" cy="5" r="3" /></symbol><symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M13 16H8" /><path d="M14 8H8" /><path d="M16 12H8" /><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol><symbol id="i-calendar-clock" viewBox="0 0 24 24"><path d="M16 2v3" /><path d="M17 15.5v1.7l1 .625" /><path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935" /><path d="M3 9h9.873" /><path d="M8 2v3" /><circle cx="17" cy="17" r="5" /></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4" /><path d="M3.34 19a10 10 0 1 1 17.32 0" /></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><path d="M16 7h6v6" /><path d="m22 7-8.5 8.5-5-5L2 17" /></symbol><symbol id="i-trending-down" viewBox="0 0 24 24"><path d="M16 17h6v-6" /><path d="m22 17-8.5-8.5-5 5L2 7" /></symbol><symbol id="i-piggy-bank" viewBox="0 0 24 24"><path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z" /><path d="M16 10h.01" /><path d="M2 8v1a2 2 0 0 0 2 2h1" /></symbol></defs></svg>
 
-/* contas do mês: compra no cartão pesa no mês seguinte, quando a fatura é paga */
-const mesDe=g=>g.tipo!=='entra'&&g.pag==='cartao'?soma(g.data.slice(0,7),1):g.data.slice(0,7);
-const ativas=m=>contas.filter(c=>c.inicio<=m&&(!c.fim||m<=c.fim));
-const calc=m=>{const a=ativas(m),g=gastos.filter(x=>mesDe(x)===m),S=l=>l.reduce((t,x)=>t+(+x.valor||0),0);
- const entra=S(a.filter(c=>c.tipo==='entra'))+S(g.filter(x=>x.tipo==='entra')),sai=g.filter(x=>x.tipo!=='entra');
- const grupos=[['Contas fixas',S(a.filter(c=>c.tipo==='fixa'))],['Dívidas e parcelas',S(a.filter(c=>c.tipo==='divida'))],['Cartões',S(a.filter(c=>c.tipo==='cartao'))+S(sai.filter(x=>x.pag==='cartao'))],...CATS.map(c=>[c,S(sai.filter(x=>x.pag!=='cartao'&&(CATS.includes(x.cat)?x.cat:'Outros')===c))])].filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
- const total=grupos.reduce((t,x)=>t+x[1],0);return{entra,sai:total,sobra:entra-total,grupos}};
-const barra=(n,v,max,cor)=>`<div class="bar"><div><span>${esc(n)}</span><b>${brl(v)}</b></div><i style="width:${Math.max(0,v/max*100)}%;background:var(--${cor})"></i></div>`;
-function pintar(){
- if(!mexeu){const at=hoje().slice(0,7),ini=contas.map(c=>c.inicio).sort()[0];mes=ini&&ini>at?ini:at}
- const r=calc(mes),neg=r.sobra<-.004,at=hoje().slice(0,7),[a,b]=mes.split('-').map(Number),n=new Date(a,b,0).getDate(),dias=mes===at?n-new Date().getDate()+1:n;
- $('mesn').textContent=nomeMes(mes);$('hero').className=neg?'neg':'';$('rot').textContent=(neg?'Falta em ':'Sobra em ')+nomeMes(mes,1);$('sobra').textContent=brl(Math.abs(r.sobra));
- $('dia').textContent=!contas.length&&!gastos.length?'Comece cadastrando seu salário em Contas.':neg?'Os gastos passaram do que entra.':mes<at?'Mês encerrado.':`Dá para gastar ${brl(r.sobra/dias)} por dia.`;
- const mx=Math.max(1,r.entra,r.sai);$('es').innerHTML=barra('Entra',r.entra,mx,'in')+barra('Sai',r.sai,mx,'out');
- $('cats').innerHTML=r.grupos.map(x=>barra(x[0],x[1],r.grupos[0][1],'out')).join('')||'<p class="vazio">Nenhum gasto neste mês ainda.</p>';
- $('prev').innerHTML=[1,2,3,4,5,6].map(i=>{const m=soma(mes,i),s=calc(m).sobra;return`<button class="row" data-m="${m}"><span>${nomeMes(m)}</span><b class="${s<-.004?'out':'in'}">${s<-.004?'Falta':'Sobra'} ${brl(Math.abs(s))}</b></button>`}).join('');
- const q=$('busca').value.toLowerCase(),l=gastos.filter(g=>q?(g.desc+' '+g.cat).toLowerCase().includes(q):mesDe(g)===mes).sort((x,y)=>y.data.localeCompare(x.data)||(y.criado||0)-(x.criado||0));
- $('tot').textContent=l.length+(l.length===1?' item':' itens');
- $('lista').innerHTML=l.slice(0,300).map(g=>`<button class="row" data-g="${esc(g.id)}"><span>${esc(g.desc)}<small>${dataBR(g.data)}, ${esc(g.tipo==='entra'?'Entrada':g.cat)}${g.tipo!=='entra'&&g.pag==='cartao'?', cartão (fatura de '+nomeMes(mesDe(g),1)+')':''}</small></span><b class="${g.tipo==='entra'?'in':'out'}">${g.tipo==='entra'?'+':'−'} ${brl(g.valor)}</b></button>`).join('')||`<p class="vazio">${q?'Nada encontrado.':'Nenhum lançamento neste mês. Tire a foto de um comprovante ou digite um gasto.'}</p>`;
- $('contas').innerHTML=Object.keys(TIPOS).map(t=>{const k=contas.filter(c=>c.tipo===t&&(!c.fim||c.fim>=mes)).sort((x,y)=>y.valor-x.valor);return k.length?`<h2>${TIPOS[t]}</h2>`+k.map(c=>`<button class="row" data-c="${esc(c.id)}"><span>${esc(c.nome)}<small>${c.inicio===c.fim?'Só em '+nomeMes(c.fim):(c.inicio>mes?'Começa em '+nomeMes(c.inicio)+'. ':'')+(c.fim?'Até '+nomeMes(c.fim):'Sem data final')}</small></span><b class="${t==='entra'?'in':'out'}">${brl(c.valor)}</b></button>`).join(''):''}).join('')||'<p class="vazio">Cadastre salário, aluguel, luz, parcelas e faturas. O app calcula a sobra de cada mês.</p>';
- for(const v of['inicio','gastos','contas'])$('v-'+v).hidden=v!==view;document.querySelectorAll('nav button').forEach(x=>x.dataset.v===view?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
-}
-const aviso=t=>{$('aviso').hidden=!t;$('aviso').firstChild.textContent=t||''};
-const toast=(t,un)=>{const e=$('toast');clearTimeout(tt);e.firstChild.textContent=t;e.lastChild.hidden=!un;e.lastChild.onclick=()=>{e.hidden=true;un()};e.hidden=false;tt=setTimeout(()=>e.hidden=true,7000)};
-const alvo=l=>l==='gastos'?gastos:contas;
-const persistir=()=>localStorage.setItem(CH,JSON.stringify({versao:1,gastos,contas}));
-async function gravar(l,o){const a=alvo(l),i=a.findIndex(x=>x.id===o.id),v=a[i];i<0?a.push(o):a[i]=o;try{persistir()}catch(e){i<0?a.pop():a[i]=v;throw e}navigator.storage?.persist?.().catch(()=>{});pintar()}
-async function tirar(l,id){const a=alvo(l),i=a.findIndex(x=>x.id===id);if(i<0)return;const v=a.splice(i,1)[0];try{persistir()}catch(e){a.splice(i,0,v);throw e}pintar()}
-/* só entra o que tem o formato certo, venha do aparelho ou de uma cópia */
-const D=/^\d{4}-\d{2}-\d{2}$/,M=/^\d{4}-\d{2}$/,txt=(x,n)=>String(x??'').slice(0,n);
-const limpar=o=>({gastos:(Array.isArray(o?.gastos)?o.gastos:[]).filter(g=>g&&g.id&&D.test(g.data)&&+g.valor>0).map(g=>({id:txt(g.id,60),desc:txt(g.desc,80),valor:+g.valor,data:g.data,tipo:g.tipo==='entra'?'entra':'sai',cat:CATS.includes(g.cat)?g.cat:'Outros',pag:g.pag==='cartao'?'cartao':'avista',criado:+g.criado||0})),contas:(Array.isArray(o?.contas)?o.contas:[]).filter(c=>c&&c.id&&TIPOS[c.tipo]&&M.test(c.inicio)&&+c.valor>0).map(c=>({id:txt(c.id,60),nome:txt(c.nome,60),tipo:c.tipo,valor:+c.valor,inicio:c.inicio,fim:M.test(c.fim)?c.fim:''}))});
-const carregar=()=>{try{const o=limpar(JSON.parse(localStorage.getItem(CH)||'{}'));gastos=o.gastos;contas=o.contas}catch{aviso('Não consegui abrir os dados deste aparelho. Se tiver uma cópia, restaure em Contas.')}};
-const op=(l,v)=>l.map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(n)}</option>`).join('');
-const campo=(i,k,r,v,x='')=>`<label>${r}<input id="c${i}-${k}" data-i="${i}" data-k="${k}" value="${esc(v)}" ${x}></label>`,sel=(i,k,r,l,v)=>`<label>${r}<select id="c${i}-${k}" data-i="${i}" data-k="${k}">${op(l,v)}</select></label>`;
-const val=v=>typeof v==='number'&&v===v?v.toFixed(2).replace('.',','):v||'';
-function desenhar(){
- $('itens').innerHTML=draft.map((d,i)=>modo==='conta'?campo(i,'nome','Nome',d.nome,'required maxlength="60" placeholder="Ex.: Aluguel"')+`<div class="duo">${sel(i,'tipo','Tipo',Object.entries(TIPOS),d.tipo)}${campo(i,'valor','Valor por mês',val(d.valor),'required inputmode="decimal" placeholder="0,00"')}${campo(i,'inicio','Primeiro mês',d.inicio,'type="month" required placeholder="2027-01" pattern="\\d{4}-\\d{2}"')}${campo(i,'fim','Último mês (opcional)',d.fim,'type="month" placeholder="2027-12" pattern="\\d{4}-\\d{2}"')}</div>`
- :`<div class="item">${gastos.some(g=>g.id!==d.id&&g.data===d.data&&Math.abs(g.valor-lerValor(d.valor))<.005)?'<p class="rep">Já existe um lançamento com este valor nesta data. Confira se não é repetido.</p>':''}${campo(i,'desc','O que foi',d.desc,'required maxlength="80" placeholder="Ex.: Mercado"')}<div class="duo">${campo(i,'valor','Valor',val(d.valor),'required inputmode="decimal" placeholder="0,00"')}${campo(i,'data','Data',d.data,'type="date" required')}${sel(i,'tipo','Tipo',[['sai','Saiu'],['entra','Entrou']],d.tipo)}${sel(i,'cat','Categoria',CATS.map(c=>[c,c]),d.cat)}</div>${sel(i,'pag','Como pagou',[['avista','Pix, débito ou dinheiro'],['cartao','Cartão de crédito (conta no mês seguinte)']],d.pag)}${draft.length>1?`<button type="button" data-x="${i}">Tirar este</button>`:''}</div>`).join('');
- $('salvar').hidden=!draft.length;$('salvar').textContent=draft.length>1?`Salvar ${draft.length} itens`:'Salvar';$('apagar').hidden=!antigo}
-function abrir(m,t,d,o){modo=m;draft=d;antigo=o||null;$('dt').textContent=t;$('msg').textContent='';$('prevfoto').hidden=true;desenhar();if(!$('dlg').open)$('dlg').showModal()}
-const fechar=()=>{ctrl?.abort();ctrl=null;draft=[];if($('dlg').open)$('dlg').close()};
-const novo=o=>({id:crypto.randomUUID(),desc:'',valor:'',data:hoje(),tipo:'sai',cat:'Outros',pag:'avista',criado:Date.now(),...o});
+<!-- entrar e criar conta: só aparece com o login ligado em config.js -->
+<section id="porta" class="cheia" hidden>
+  <div class="miolo">
+    <p class="marca"><img src="icones/icone-192.png" width="40" height="40" alt="">Foto do gasto</p>
+    <h1>Veja quanto ainda dá para gastar no mês</h1>
+    <div class="cupom"><div class="papel">
+      <form id="l-form" novalidate>
+        <div class="abas" role="tablist"><button type="button" role="tab" id="l-entrar" aria-selected="true">Entrar</button><button type="button" role="tab" id="l-criar" aria-selected="false">Criar conta</button></div>
+        <label class="campo-txt">E-mail<input id="l-email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+        <label class="campo-txt"><span id="l-senha-r">Senha</span><span class="senha"><input id="l-senha" type="password" autocomplete="current-password" required><button type="button" id="l-olho" aria-label="Mostrar senha" aria-pressed="false"><svg class="i"><use href="#i-eye"/></svg></button></span></label>
+        <p id="l-msg" class="recado" role="status"></p>
+        <button class="principal" id="l-ok">Entrar</button>
+        <button type="button" class="texto" id="l-esqueci">Esqueci a senha</button>
+      </form>
+    </div></div>
+    <p class="mini">Ao criar a conta, você concorda com a <a href="privacidade.html">página de privacidade</a>.</p>
+  </div>
+</section>
 
-async function encolher(f){const u=URL.createObjectURL(f);try{const im=new Image;im.src=u;await im.decode();const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.88))}finally{URL.revokeObjectURL(u)}}
-async function lerFoto(f){
- abrir('gasto','Lendo a foto',[]);const meu=ctrl=new AbortController;$('msg').textContent='Procurando valor, data e categoria…';
- const falha=t=>{if(ctrl!==meu)return;$('dt').textContent='Confira o gasto';$('msg').textContent=t;draft=[novo()];desenhar()};
- let b;try{b=await encolher(f)}catch{return falha('Não consegui abrir esta imagem. Tente outra em JPG ou PNG, ou preencha abaixo.')}
- if(ctrl!==meu)return;const im=$('prevfoto');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(b);im.hidden=false;
- try{const x=await Leitor.ler(b,hoje(),t=>{if(ctrl===meu)$('msg').textContent=t});if(ctrl!==meu)return;
-  if(!x.valor)return falha('Não encontrei o valor total. Tente mais de perto, com luz e sem dobras, ou preencha abaixo.');
-  draft=[novo({desc:x.desc,valor:x.valor,data:x.data||hoje(),cat:x.cat,pag:x.pag})];$('dt').textContent='Confira o gasto';$('msg').textContent='Confira tudo antes de salvar: a leitura pode errar.'+(x.data?'':' Não achei a data, então usei a de hoje.')+' A foto não sai do seu aparelho.';desenhar()
- }catch{falha('Não consegui ler esta foto. Na primeira vez é preciso internet. Preencha abaixo.')}
-}
-$('foto').onclick=()=>$('arq').click();$('arq').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)lerFoto(f)};
-$('digitar').onclick=()=>abrir('gasto','Novo lançamento',[novo()]);
-$('nova').onclick=()=>abrir('conta','Nova conta',[{id:crypto.randomUUID(),nome:'',tipo:'fixa',valor:'',inicio:mes,fim:''}]);
-$('cancelar').onclick=fechar;$('dlg').addEventListener('cancel',()=>{ctrl?.abort();ctrl=null});
-$('itens').addEventListener('input',e=>{const{i,k}=e.target.dataset;if(k)draft[i][k]=e.target.value});
-$('itens').addEventListener('click',e=>{const x=e.target.dataset.x;if(x){draft.splice(+x,1);desenhar()}});
-$('f').onsubmit=async e=>{e.preventDefault();const l=modo==='conta'?'contas':'gastos',lim=draft.map(d=>({...d,valor:lerValor(d.valor)}));
- if(lim.some(d=>!(d.valor>0))){$('msg').textContent='Confira o valor: precisa ser maior que zero.';$('msg').scrollIntoView({block:'center'});return}
- if(modo==='conta'&&lim[0].fim&&lim[0].fim<lim[0].inicio){$('msg').textContent='O último mês não pode ser antes do primeiro.';return}
- $('salvar').disabled=true;try{for(const o of lim){await gravar(l,o);draft=draft.filter(d=>d.id!==o.id)}const g=lim[0];if(l==='gastos'){const m=mesDe(g);if(m!==mes){mes=m;mexeu=true}}fechar();pintar();toast('Salvo')}
- catch{desenhar();$('msg').textContent='Não consegui salvar. O navegador pode estar em modo anônimo ou sem espaço.'}finally{$('salvar').disabled=false}};
-$('apagar').onclick=async()=>{const l=modo==='conta'?'contas':'gastos',o=antigo;try{await tirar(l,o.id);fechar();toast('Apagado',()=>gravar(l,o).catch(()=>toast('Não consegui desfazer')))}catch{$('msg').textContent='Não consegui apagar. Tente de novo.'}};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-g],[data-c],[data-m]');if(!b)return;const d=b.dataset;if(d.v){view=d.v;pintar();scrollTo(0,0)}else if(d.m){mes=d.m;mexeu=true;pintar();scrollTo(0,0)}else if(d.g){const o=gastos.find(x=>x.id===d.g);o&&abrir('gasto','Editar lançamento',[{...o}],o)}else if(d.c){const o=contas.find(x=>x.id===d.c);o&&abrir('conta','Editar conta',[{...o}],o)}});
-$('ant').onclick=()=>{mes=soma(mes,-1);mexeu=true;pintar()};$('prox').onclick=()=>{mes=soma(mes,1);mexeu=true;pintar()};$('busca').oninput=pintar;
+<!-- primeiro uso -->
+<section id="guia" class="cheia" hidden>
+  <div class="miolo" id="guia-instalar" hidden>
+    <p class="marca"><img src="icones/icone-192.png" width="40" height="40" alt="">Foto do gasto</p>
+    <h1>Coloque o app na tela do celular</h1>
+    <div class="cupom"><div class="papel">
+      <ol class="passos">
+        <li><span class="ic"><svg class="i"><use href="#i-share"/></svg></span><span>Toque em <b>Compartilhar</b> no navegador</span></li>
+        <li><span class="ic"><svg class="i"><use href="#i-square-plus"/></svg></span><span>Escolha <b>Adicionar à Tela de Início</b></span></li>
+        <li><span class="ic"><img src="icones/icone-192.png" width="28" height="28" alt=""></span><span>Abra pelo ícone <b>Gastos</b></span></li>
+      </ol>
+      <p class="mini">Faça isso antes de começar: no iPhone, o que você lança aqui no navegador não passa para o app da tela.</p>
+    </div></div>
+    <button class="claro" id="guia-navegador">Continuar no navegador</button>
+  </div>
+  <div class="miolo" id="guia-renda" hidden>
+    <h1>Quanto você recebe por mês?</h1>
+    <p class="apoio">Some o que é certo, como o salário. Extras você anota quando entrarem.</p>
+    <div class="cupom"><div class="papel"><output class="valor" id="r-valor"></output><div class="teclado" id="r-teclado"></div><button class="principal" id="r-ok">Continuar</button></div></div>
+    <button class="claro" id="r-pular">Pular</button><button class="claro" id="r-copia">Já tenho uma cópia</button>
+  </div>
+  <div class="miolo" id="guia-contas" hidden>
+    <h1>O que você paga todo mês?</h1>
+    <p class="apoio">Toque em cada conta que você tem e informe o valor.</p>
+    <div class="cupom"><div class="papel"><div class="grade-contas" id="c-grade"></div><button class="principal" id="c-ok">Ver meu mês</button></div></div>
+  </div>
+</section>
 
-$('guardar').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({versao:1,gastos,contas},null,1)],{type:'application/json'}));a.href=u;a.download=`copia-gastos-${hoje()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)};
-$('trazer').onclick=()=>$('copia').click();
-$('copia').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const g0=gastos,c0=contas;try{const o=limpar(JSON.parse(await f.text())),n=o.gastos.length+o.contas.length;if(!n)return toast('Este arquivo não tem dados do app');const junta=(a,b)=>[...new Map([...a,...b].map(x=>[x.id,x])).values()];gastos=junta(gastos,o.gastos);contas=junta(contas,o.contas);persistir();pintar();toast(n===1?'1 item restaurado':n+' itens restaurados')}catch{gastos=g0;contas=c0;toast('Não consegui restaurar este arquivo')}};
-addEventListener('storage',e=>{if(e.key===CH){carregar();pintar()}});
-carregar();pintar();
-/* convite para salvar na tela inicial */
-{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,and=/Android/.test(navigator.userAgent),ja=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let ped=null,nao=false;try{nao=sessionStorage.getItem('inst')==='nao'}catch{}
-const mostra=t=>{if(ja||nao)return;$('instp').textContent=t;$('inst').hidden=false};
-if(ios)mostra('Toque no botão Compartilhar do navegador e escolha "Adicionar à Tela de Início". Faça isso antes de lançar gastos: no iPhone, o app salvo na tela começa vazio.');
-else if(and)mostra('Abra o menu ⋮ do navegador e toque em "Adicionar à tela inicial".');
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ped=e;$('instalar').hidden=false;mostra('Ele abre como os outros aplicativos, com ícone próprio.')});
-$('instalar').onclick=async()=>{const e=ped;if(!e)return;ped=null;$('instalar').hidden=true;await e.prompt();const c=await e.userChoice;if(c.outcome==='accepted')$('inst').hidden=true;else $('instp').textContent='Se mudar de ideia, abra o menu ⋮ do navegador e toque em "Adicionar à tela inicial".'};
-$('depois').onclick=()=>{nao=true;$('inst').hidden=true;try{sessionStorage.setItem('inst','nao')}catch{}};
-addEventListener('appinstalled',()=>{$('inst').hidden=true;toast('App instalado')})}
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
-</script></body></html>
+<div id="app" hidden>
+  <header id="campo">
+    <div class="miolo">
+      <div class="mes">
+        <button id="m-ant" aria-label="Mês anterior"><svg class="i"><use href="#i-chevron-left"/></svg></button>
+        <span class="mes-nome"><b id="m-nome"></b><input type="month" id="m-escolhe" aria-label="Escolher o mês"></span>
+        <button id="m-prox" aria-label="Próximo mês"><svg class="i"><use href="#i-chevron-right"/></svg></button>
+        <button id="b-menu" aria-label="Ajustes"><svg class="i"><use href="#i-settings"/></svg></button>
+      </div>
+      <div class="topo-campo"><div id="numero" aria-live="polite"></div><div id="fenda"><div id="cupom" class="cupom"><div class="papel" id="papel"></div></div></div></div>
+    </div>
+  </header>
+  <div id="aviso" role="status" hidden></div>
+  <main id="tela" class="miolo"></main>
+  <nav id="doca" aria-label="Principal">
+    <p class="marca"><img src="icones/icone-192.png" width="32" height="32" alt="">Foto do gasto</p>
+    <button data-ir="inicio"><svg class="i"><use href="#i-house"/></svg>Início</button>
+    <button data-ir="contas"><svg class="i"><use href="#i-calendar-check"/></svg>Contas</button>
+    <div class="acoes"><button id="b-foto"><svg class="i"><use href="#i-camera"/></svg>Foto</button><button id="b-mais"><svg class="i"><use href="#i-plus"/></svg>Anotar</button></div>
+    <button data-ir="extrato"><svg class="i"><use href="#i-scroll-text"/></svg>Extrato</button>
+    <button data-ir="analise"><svg class="i"><use href="#i-chart-column"/></svg>Análise</button>
+  </nav>
+</div>
+
+<!-- anotar ou editar um gasto -->
+<dialog class="folha" id="f-gasto" aria-labelledby="g-titulo"><form novalidate>
+  <div class="alca" aria-hidden="true"></div>
+  <h2 class="so-leitor" id="g-titulo">Anotar gasto</h2>
+  <div class="cabeca"><div class="abas" role="radiogroup" aria-label="Tipo de lançamento"><button type="button" role="radio" data-tipo="sai">Gasto</button><button type="button" role="radio" data-tipo="entra">Entrada</button></div><button type="button" class="redondo" id="g-apagar" aria-label="Apagar"><svg class="i"><use href="#i-trash-2"/></svg></button><button type="button" class="redondo" data-fechar aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="foto" id="g-foto" hidden><img alt="Foto do comprovante"><div><p id="g-foto-t" role="status"></p><div class="progresso"><i></i></div></div></div>
+  <output class="valor" id="g-valor"></output>
+  <div class="fichas">
+    <label class="ficha"><span id="g-data-t"></span><input type="date" id="g-data" aria-label="Data"></label>
+    <button type="button" class="ficha" id="g-pag"></button>
+    <label class="ficha" id="g-parc-f"><span id="g-parc-t"></span><svg class="i"><use href="#i-chevron-down"/></svg><select id="g-parc" aria-label="Número de parcelas"></select></label>
+    <button type="button" class="ficha" id="g-desc-b">Descrição</button>
+  </div>
+  <input class="linha-txt" id="g-desc" maxlength="80" placeholder="O que foi? Ex.: pizza de sexta" aria-label="Descrição" autocomplete="off" enterkeyhint="done">
+  <p class="ajuda" id="g-ajuda" role="status"></p>
+  <div class="cats" id="g-cats" role="group" aria-label="Categoria"></div>
+  <button class="principal" id="g-salvar">Salvar</button>
+  <div class="teclado" id="g-teclado"></div>
+</form></dialog>
+
+<!-- conta do mês, parcela, fatura ou renda -->
+<dialog class="folha" id="f-conta" aria-labelledby="k-titulo"><form novalidate>
+  <div class="alca" aria-hidden="true"></div>
+  <div class="cabeca"><h2 id="k-titulo"></h2><button type="button" class="redondo" id="k-apagar" aria-label="Apagar"><svg class="i"><use href="#i-trash-2"/></svg></button><button type="button" class="redondo" data-fechar aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="abas" id="k-tipos" role="radiogroup" aria-label="Tipo"></div>
+  <output class="valor" id="k-valor"></output>
+  <input class="linha-txt" id="k-nome" maxlength="60" placeholder="Nome. Ex.: aluguel" aria-label="Nome da conta" autocomplete="off" enterkeyhint="done">
+  <div class="sugere" id="k-sugere"></div>
+  <div class="fichas">
+    <label class="ficha" id="k-dia-f"><svg class="i"><use href="#i-calendar-days"/></svg><span id="k-dia-t"></span><select id="k-dia" aria-label="Dia do vencimento"></select></label>
+    <label class="ficha"><svg class="i"><use href="#i-repeat"/></svg><span id="k-dura-t"></span><select id="k-dura" aria-label="Até quando"></select></label>
+    <button type="button" class="ficha" id="k-varia" aria-pressed="false">Valor varia</button>
+  </div>
+  <p class="ajuda" id="k-ajuda" role="status"></p>
+  <div class="dois"><button type="button" class="segundo" id="k-so-este">Só neste mês</button><button class="principal" id="k-salvar">Salvar</button></div>
+  <div class="teclado" id="k-teclado"></div>
+</form></dialog>
+
+<!-- pagar a fatura informando o valor que veio -->
+<dialog class="folha" id="f-fatura" aria-labelledby="p-titulo"><form novalidate>
+  <div class="alca" aria-hidden="true"></div>
+  <div class="cabeca"><h2 id="p-titulo"></h2><button type="button" class="redondo" data-fechar aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <p class="ajuda" id="p-ajuda"></p>
+  <output class="valor" id="p-valor"></output>
+  <button class="principal" id="p-ok">Paguei esse valor</button>
+  <div class="teclado" id="p-teclado"></div>
+</form></dialog>
+
+<!-- ajustes -->
+<dialog class="folha" id="f-menu" aria-labelledby="j-titulo"><div>
+  <div class="alca" aria-hidden="true"></div>
+  <div class="cabeca"><h2 id="j-titulo">Ajustes</h2><button type="button" class="redondo" data-fechar aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div id="j-corpo"></div>
+</div></dialog>
+
+<!-- pergunta antes de algo importante -->
+<dialog class="folha" id="f-pergunta" aria-labelledby="q-titulo"><form novalidate>
+  <div class="alca" aria-hidden="true"></div>
+  <h2 id="q-titulo"></h2><p id="q-texto"></p>
+  <label class="campo-txt" id="q-senha-f">Sua senha<input type="password" id="q-senha" autocomplete="current-password"></label>
+  <p class="recado" id="q-msg" role="status"></p>
+  <div id="q-botoes"></div>
+</form></dialog>
+
+<div id="torrada" role="status" hidden><span></span><button type="button"></button></div>
+<input id="arq-foto" class="arquivo" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+<input id="arq-copia" class="arquivo" type="file" tabindex="-1" aria-hidden="true">
+
+<script src="config.js?v=10"></script>
+<script src="calculo.js?v=10"></script>
+<script src="dicas.js?v=10"></script>
+<script src="graficos.js?v=10"></script>
+<script src="dados.js?v=10"></script>
+<script src="leitor/ler.js?v=10"></script>
+<script src="app.js?v=10"></script>
+</body>
+</html>
