@@ -175,7 +175,7 @@ function telaAnalise(R, hj) {
     if (!ms.includes(S.col)) S.col = m;
     desenhos.col = W => { const r = rs[ms.indexOf(S.col)] || rs[0]; return `<div class="leitura" aria-live="polite"><div class="k" style="--k:var(--g-entra)">Entra<b>${brl(r.entra)}</b></div><div class="k" style="--k:var(--g-sai)">Sai<b>${brl(r.sai)}</b></div><div>${r.sobra < 0 ? 'Falta' : 'Sobra'} em ${nomeMes(r.m, r.m)}<b>${brl(Math.abs(r.sobra))}</b></div></div>` + Graf.colunas({ id: 'gc', W, sel: S.col, cores: ['c-entra', 'c-sai'], nome: 'Entra e sai por mês', itens: rs.map(x => ({ id: x.m, rot: mesCurto(x.m, x.m), v: [x.entra, x.sai], dica: `${nomeMes(x.m, x.m)}: entra ${brl(x.entra)}, sai ${brl(x.sai)}` })) }); };
     const verm = rs.filter(r => r.entra && r.sobra < -0.004).length;
-    fig('a-mes', `${titulo('Entra e sai por mês')}<p class="achado">${verm ? `${verm} ${verm > 1 ? 'meses fecham' : 'mês fecha'} no vermelho. Toque em um mês para ver.` : 'Nenhum mês no vermelho. Toque em um mês para ver.'}</p><div class="desenho" data-g="col"></div>${Graf.tabela(['Mês', 'Entra', 'Sai', 'Sobra'], rs.map(r => [maius(nomeMes(r.m, m)), brl(r.entra), brl(r.sai), brl(r.sobra)]))}`);
+    fig('a-mes', `${titulo('Entra e sai por mês')}<p class="achado">${verm ? `${verm} ${verm > 1 ? 'meses fecham' : 'mês fecha'} no vermelho. Toque em um mês para ver.` : rs.some(r => r.m > m && r.entra && !r.cartoes && !r.avista) ? 'Nenhum mês no vermelho por enquanto. Faturas e gastos dos próximos meses ainda vão entrar.' : 'Nenhum mês no vermelho. Toque em um mês para ver.'}</p><div class="desenho" data-g="col"></div>${Graf.tabela(['Mês', 'Entra', 'Sai', 'Sobra'], rs.map(r => [maius(nomeMes(r.m, m)), brl(r.entra), brl(r.sai), brl(r.sobra)]))}`);
   }
 
   /* para onde vai */
