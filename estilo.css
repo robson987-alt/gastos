@@ -68,7 +68,7 @@ body[data-tela=inicio] #campo::before{bottom:74px}
 #cupom button+button{border-top:1px solid var(--linha)}
 #cupom button b{flex:none;margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .v-entra{color:var(--entra)}.v-sai{color:var(--sai)}.v-sobra{color:var(--sobra)}
-.imprime{overflow:hidden;margin:0 -20px;padding:0 20px 26px}
+.imprime{overflow:hidden;margin:0 -20px -26px;padding:0 20px 26px}
 .imprime .cupom{animation:imprime .7s cubic-bezier(.2,.75,.25,1) both}
 @keyframes imprime{from{transform:translateY(-101%)}}
 
@@ -272,7 +272,7 @@ dialog.saindo::backdrop{opacity:0;transition:opacity .2s}
 @media (min-width:900px){
   .miolo{max-width:1080px;padding-inline:32px}
   #campo{padding-top:78px}
-  .imprime{margin:0;padding:0 8px 26px}
+  .imprime{margin:0 -20px -26px}
   body[data-tela=inicio] #campo::before{bottom:58px}
   .topo-campo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:48px;align-items:start}
   body:not([data-tela=inicio]) .topo-campo{display:block;max-width:640px}

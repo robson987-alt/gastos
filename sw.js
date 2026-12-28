@@ -1,6 +1,6 @@
 /* Faz o app abrir na hora e funcionar sem internet.
    Ao publicar uma versão nova, mude o número: cada aparelho se atualiza sozinho. */
-const V = 'gasto-11', PESADOS = 'gasto-leitor-7';
+const V = 'gasto-12', PESADOS = 'gasto-leitor-7';
 const BASE = ['./', 'index.html', 'estilo.css', 'config.js', 'calculo.js', 'dicas.js', 'graficos.js', 'dados.js', 'app.js', 'leitor/ler.js', 'fonte/archivo.woff2', 'manifest.webmanifest', 'privacidade.html', 'icones/icone-180.png', 'icones/icone-192.png', 'icones/icone-512.png'];
 /* arquivos grandes que quase nunca mudam: ficam guardados entre uma versão e outra */
 const pesado = p => (p.includes('/leitor/') && !p.endsWith('/ler.js')) || p.includes('/nuvem/');
