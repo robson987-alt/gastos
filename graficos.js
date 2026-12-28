@@ -39,7 +39,7 @@ function ritmo({ id, W, H = 196, ac, nd, limite, dia, nome }) {
 /* lista em ordem, do maior para o menor, com barra */
 function barras(itens, max) {
   const m = max || Math.max(1, ...itens.map(i => i.v));
-  return `<ul class="barras">${itens.map(i => `<li><button${i.ir || ' disabled'}><span class="nome">${esc(i.nome)}</span><b>${brl(i.v)}</b><span class="trilho"><i class="${i.cor || 'c-sai'}" style="width:${Math.max(.6, Math.min(100, i.v / m * 100)).toFixed(1)}%"></i></span>${i.nota ? `<small>${esc(i.nota)}</small>` : ''}</button></li>`).join('')}</ul>`;
+  return `<ul class="barras">${itens.map(i => `<li><button${i.ir || ' disabled'}><span class="nome">${esc(i.nome)}</span><b>${brl(i.v)}</b><span class="trilho"><i class="${i.cor || 'c-sai'}" style="${i.tom ? `background:${i.tom};` : ''}width:${Math.max(.6, Math.min(100, i.v / m * 100)).toFixed(1)}%"></i></span>${i.nota ? `<small>${esc(i.nota)}</small>` : ''}</button></li>`).join('')}</ul>`;
 }
 
 /* os mesmos números em tabela, para quem prefere ler ou usa leitor de tela */

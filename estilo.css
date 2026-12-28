@@ -1,5 +1,6 @@
 /* O campo colorido no alto é a resposta: azul quando sobra, vermelho quando falta.
-   Verde é o que entra, vermelho é o que sai, azul é o que sobra. Nenhuma outra coisa usa essas cores. */
+   Verde é o que entra, vermelho é o que sai, azul é o que sobra. Nenhuma outra coisa usa essas cores.
+   Os assuntos (mercado, luz, cartão) têm cor própria, definida em app.js. */
 @font-face{font-family:Archivo;src:url(fonte/archivo.woff2) format('woff2');font-weight:400 800;font-display:swap}
 :root{
   color-scheme:light dark;
@@ -49,7 +50,11 @@ body[data-tela=inicio] #campo::before{bottom:74px}
 .mes-nome b{font-weight:700}
 .mes-nome input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 #b-menu{margin-left:auto}
-#numero{padding:8px 0 24px}
+#numero{position:relative;padding:8px 0 24px}
+/* azulejos: a parte colorida da marca */
+#numero::after{content:"";position:absolute;right:-20px;top:-6px;width:76px;height:114px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 120%22%3E%3Cpath fill=%22%23ffc928%22 d=%22M0 0h40v40h-40z%22/%3E%3Cpath fill=%22%23ff7a1a%22 d=%22M0 0L40 0A40 40 0 0 1 0 40z%22/%3E%3Cpath fill=%22%23ec3f93%22 d=%22M40 0h40v40h-40z%22/%3E%3Cpath fill=%22%23ff9ccb%22 d=%22M80 0L80 40A40 40 0 0 1 40 0z%22/%3E%3Cpath fill=%22%237be0d3%22 d=%22M0 40h40v40h-40z%22/%3E%3Cpath fill=%22%230fa596%22 d=%22M0 80L0 40A40 40 0 0 1 40 80z%22/%3E%3Cpath fill=%22%23ffc928%22 d=%22M40 40h40v40h-40z%22/%3E%3Cpath fill=%22%23ffffff%22 d=%22M80 80L40 80A40 40 0 0 1 80 40z%22/%3E%3Cpath fill=%22%23ff9ccb%22 d=%22M0 80h40v40h-40z%22/%3E%3Cpath fill=%22%23ec3f93%22 d=%22M40 120L0 120A40 40 0 0 1 40 80z%22/%3E%3Cpath fill=%22%238fb0ff%22 d=%22M40 80h40v40h-40z%22/%3E%3Cpath fill=%22%23ffc928%22 d=%22M40 80L80 80A40 40 0 0 1 40 120z%22/%3E%3C/svg%3E") 0 0/100% 100%}
+#numero.cheio::after{display:none}
+@media (max-width:359px){#numero::after{display:none}}
 #numero .rot{font-size:17px;font-weight:500}
 #numero .preco{font-size:clamp(50px,16.4vw,68px);margin:10px 0 12px}
 #numero .preco.longo{font-size:clamp(42px,13vw,58px)}
@@ -66,6 +71,7 @@ body[data-tela=inicio] #campo::before{bottom:74px}
 #cupom .papel{padding-block:8px 10px}
 #cupom button{display:flex;align-items:baseline;width:100%;min-height:40px;padding:9px 0;text-align:left;gap:8px;font-weight:500}
 #cupom button+button{border-top:1px solid var(--linha)}
+#cupom button i{width:12px;height:12px;border-radius:4px;flex:none;align-self:center}
 #cupom button b{flex:none;margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .v-entra{color:var(--entra)}.v-sai{color:var(--sai)}.v-sobra{color:var(--sobra)}
 .imprime{overflow:hidden;margin:0 -20px -26px;padding:0 20px 26px}
@@ -79,8 +85,10 @@ body[data-tela=inicio] #campo::before{bottom:74px}
 .tit{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px}
 .tit h2{font-size:20px;font-weight:700;line-height:1.2}
 .tit button,.link{color:var(--sobra);font-weight:600;min-height:44px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.ic{width:42px;height:42px;border-radius:12px;background:var(--chip);display:grid;place-items:center;flex:none}
-.ic.entra{background:var(--chip-entra);color:var(--entra)}
+.ic{width:42px;height:42px;border-radius:12px;background:var(--c,#4f5bd5);color:#fff;display:grid;place-items:center;flex:none}
+.ic.entra{background:#12965a}
+.linha.paga .ic{opacity:.45}
+.repete .ic{width:30px;height:30px;border-radius:9px;margin-left:-4px}.repete .ic .i{width:17px;height:17px}
 .linha{display:flex;align-items:center;border-bottom:1px solid var(--linha)}
 .linha>button:first-child{flex:1;display:flex;align-items:center;gap:12px;text-align:left;min-height:66px;padding:10px 0}
 .linha .txt{flex:1}
@@ -113,8 +121,7 @@ body[data-tela=inicio] #campo::before{bottom:74px}
 .dica p:last-child{padding-bottom:8px}
 .dica .tira{width:44px;height:44px;display:grid;place-items:center;color:var(--ap);margin:-6px -8px 0 0}
 .dica .tira .i{width:18px;height:18px}
-.dica .ic.grave{background:var(--sai);color:#fff}
-@media (prefers-color-scheme:dark){.dica .ic.grave{color:#0e1330}}
+.dica .ic.grave{background:var(--g-sai)}
 
 /* busca e filtros */
 .busca{position:relative;margin-top:16px}
@@ -160,12 +167,12 @@ figure .achado{color:var(--ap);margin-bottom:12px}
 #doca .marca{display:none}
 #doca button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:600}
 #doca>button{flex:1;max-width:84px;height:54px;color:var(--ap);border-radius:14px}
-#doca>button[aria-current]{color:var(--tinta)}
+#doca>button[aria-current]{color:var(--sobra)}
 #doca>button[aria-current] .i{stroke-width:2.6}
 .acoes{display:flex;flex:none;width:134px;height:62px;margin:-18px 4px 0;border-radius:31px;background:var(--azul);color:#fff;box-shadow:0 0 0 5px var(--chao),0 8px 18px var(--sombra);--foco:#fff}
 .acoes button{flex:1;border-radius:31px}
-.acoes button:first-child{border-radius:31px 0 0 31px;padding-left:4px}.acoes button:last-child{border-radius:0 31px 31px 0;padding-right:4px;box-shadow:-1px 0 rgba(255,255,255,.3)}
-.acoes button:active{background:rgba(0,0,0,.18)}.acoes .i{width:24px;height:24px}
+.acoes button:first-child{border-radius:31px 0 0 31px;padding-left:4px;background:#ffc928;color:#141a3c}.acoes button:last-child{border-radius:0 31px 31px 0;padding-right:4px;box-shadow:-1px 0 rgba(255,255,255,.3)}
+.acoes button:active{filter:brightness(.86)}.acoes .i{width:24px;height:24px}
 
 /* ---------- folhas que sobem ---------- */
 dialog.folha{border:0;padding:0 18px calc(14px + var(--baixo));margin:auto auto 0;width:100%;max-width:480px;max-height:calc(100vh - var(--alto) - 10px);max-height:calc(100dvh - var(--alto) - 10px);overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;background:var(--chao);color:var(--tinta);transition:transform .22s cubic-bezier(.3,.7,.3,1)}
@@ -204,7 +211,7 @@ dialog.saindo::backdrop{opacity:0;transition:opacity .2s}
 .cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:8px}
 .cats button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 2px;border-radius:14px;font-size:13.5px;font-weight:600;line-height:1.15}
 .cats .ic{border-radius:23px;width:46px;height:46px;transition:background-color .12s}
-.cats button:active .ic,.cats button[aria-pressed=true] .ic{background:var(--azul);color:#fff}
+.cats button:active .ic,.cats button[aria-pressed=true] .ic{box-shadow:0 0 0 3px var(--chao),0 0 0 6px var(--c)}
 .teclado{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;touch-action:manipulation}
 .teclado button{height:52px;border-radius:14px;font-size:25px;font-weight:600;display:grid;place-items:center}
 .teclado button:active{background:var(--chip-forte)}
@@ -238,7 +245,9 @@ dialog.saindo::backdrop{opacity:0;transition:opacity .2s}
 #torrada span{padding-right:10px}#torrada button{min-height:44px;padding:0 12px;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 
 /* ---------- entrar, criar conta e primeiro uso ---------- */
-.cheia{min-height:100vh;min-height:100dvh;background:var(--azul);color:#fff;padding:calc(var(--alto) + 24px) 0 calc(var(--baixo) + 28px);--foco:#fff}
+.cheia{min-height:100vh;min-height:100dvh;background:var(--azul);color:#fff;padding:calc(var(--alto) + 68px) 0 calc(var(--baixo) + 28px);--foco:#fff}
+.cheia{position:relative}
+.cheia::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--alto) + 44px);background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 240 40%22%3E%3Cpath fill=%22%23ffc928%22 d=%22M0 0h40v40h-40z%22/%3E%3Cpath fill=%22%23ff7a1a%22 d=%22M0 0L40 0A40 40 0 0 1 0 40z%22/%3E%3Cpath fill=%22%23ec3f93%22 d=%22M40 0h40v40h-40z%22/%3E%3Cpath fill=%22%23ff9ccb%22 d=%22M80 0L80 40A40 40 0 0 1 40 0z%22/%3E%3Cpath fill=%22%237be0d3%22 d=%22M80 0h40v40h-40z%22/%3E%3Cpath fill=%22%230fa596%22 d=%22M80 40L80 0A40 40 0 0 1 120 40z%22/%3E%3Cpath fill=%22%238fb0ff%22 d=%22M120 0h40v40h-40z%22/%3E%3Cpath fill=%22%23ffffff%22 d=%22M160 40L120 40A40 40 0 0 1 160 0z%22/%3E%3Cpath fill=%22%23ff7a1a%22 d=%22M160 0h40v40h-40z%22/%3E%3Cpath fill=%22%23ffc928%22 d=%22M200 0L200 40A40 40 0 0 1 160 0z%22/%3E%3Cpath fill=%22%230fa596%22 d=%22M200 0h40v40h-40z%22/%3E%3Cpath fill=%22%237be0d3%22 d=%22M200 0L240 0A40 40 0 0 1 200 40z%22/%3E%3C/svg%3E") 0 100%/auto 44px repeat-x}
 .cheia .miolo{max-width:460px}
 .cheia .papel{--foco:var(--sobra)}
 @media (prefers-color-scheme:light){.cheia .papel{--foco:#1740c9}}
@@ -283,6 +292,7 @@ dialog.saindo::backdrop{opacity:0;transition:opacity .2s}
   #doca>button{flex:none;max-width:none;height:44px;padding:0 14px;color:var(--campo-ap);border-radius:22px}
   #doca>button[aria-current]{color:#fff;background:rgba(255,255,255,.16)}
   #doca .i{width:20px;height:20px}
+  #numero::after{display:none}
   .acoes{order:9;width:auto;height:46px;margin:0 0 0 14px;background:#fff;color:var(--azul);box-shadow:none;--foco:#fff}
   .acoes button{padding:0 20px!important}.acoes button:last-child{box-shadow:-1px 0 var(--linha)}
   .acoes button:hover,#doca>button:hover{filter:brightness(.95)}

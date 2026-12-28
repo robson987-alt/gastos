@@ -1,10 +1,13 @@
 /* Telas e toques. As contas ficam em calculo.js, as sugestões em dicas.js e os dados em dados.js. */
 (() => {
 'use strict';
-const VERSAO = '2.2';
+const VERSAO = '2.3';
 const { CATS, CATS_ENTRA, TIPOS, brl, brl0, r2, somaMes, difMes, diasNoMes, mesDe, nomeMes, mesCurto, nomeDia, valorEm } = Calc;
 const $ = id => document.getElementById(id), esc = Graf.esc, D = Dados.D;
 const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+/* cada assunto tem a sua cor; verde, vermelho e o azul do campo continuam só para entra, sai e sobra */
+const COR = Object.fromEntries(Object.entries({ '#e8590c': 'shopping-cart landmark dumbbell flame', '#c27803': 'utensils zap fuel', '#1c7ed6': 'bus car droplets smile', '#0a9e8f': 'heart-pulse wifi shield-check', '#e0358b': 'ticket tv baby', '#b5289a': 'shopping-bag credit-card', '#7c4ddb': 'users smartphone paw-print', '#64708f': 'shapes plus' }).flatMap(([c, l]) => l.split(' ').map(i => [i, c])));
+const corDe = n => COR[n] || '#4f5bd5', tom = n => ` style="--c:${corDe(n)}"`;
 const maius = s => s.charAt(0).toUpperCase() + s.slice(1);
 const hoje = () => Calc.isoDia(new Date());
 const novoId = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -77,11 +80,12 @@ function campo(R, hj) {
   const ch = S.tela + m + rot, igual = S.num && S.num.ch === ch, de = igual ? S.num.visto : val;
   if (!igual || S.num.val !== val) { S.num = { ch, val, visto: val }; andando++; if (igual) contar(de, val, forma); }
   $('numero').innerHTML = `<p class="rot">${rot}</p><div id="n-valor">${forma(S.num.visto)}</div><p class="sub">${sub}</p>${extra}`;
+  $('numero').classList.toggle('cheio', !!$('numero').querySelector('.longo'));
   const mostra = S.tela === 'inicio' && (R.entra > 0 || R.sai > 0);
   $('cupom').hidden = !mostra;
   document.body.classList.toggle('sem-cupom', !mostra);
-  if (mostra) $('papel').innerHTML = [['Entra', R.entra, 'entra', 'contas'], ['Contas fixas', R.fixas, 'sai', 'contas'], ['Parcelas e empréstimos', R.dividas, 'sai', 'contas'], ['Cartões', R.cartoes, 'sai', 'contas'], ['Dia a dia', R.avista, 'sai', 'extrato']]
-    .filter((l, i) => l[1] > 0 || i === 4 || i === 0).map(l => `<button data-ir="${l[3]}">${l[0]}<b class="v-${l[2]}">${l[2] === 'sai' && l[1] ? '− ' : ''}${brl(l[1])}</b></button>`).join('');
+  if (mostra) $('papel').innerHTML = [['Entra', R.entra, 'entra', 'contas', 'var(--g-entra)'], ['Contas fixas', R.fixas, 'sai', 'contas', '#4f5bd5'], ['Parcelas e empréstimos', R.dividas, 'sai', 'contas', '#e8590c'], ['Cartões', R.cartoes, 'sai', 'contas', '#b5289a'], ['Dia a dia', R.avista, 'sai', 'extrato', '#0a9e8f']]
+    .filter((l, i) => l[1] > 0 || i === 4 || i === 0).map(l => `<button data-ir="${l[3]}"><i style="background:${l[4]}"></i>${l[0]}<b class="v-${l[2]}">${l[2] === 'sai' && l[1] ? '− ' : ''}${brl(l[1])}</b></button>`).join('');
 }
 /* o número anda até o valor novo quando algo muda */
 let andando = 0;
@@ -100,16 +104,16 @@ function vence(c, m, hj) {
 }
 function linhaConta(c, m, hj) {
   const [v, al] = c.paga ? ['Paga', false] : vence(c, m, hj), n = c.fim && c.tipo === 'divida' ? difMes(c.fim, m) + 1 : 0;
-  return `<li class="linha${c.paga ? ' paga' : ''}"><button data-conta="${esc(c.id)}"><span class="ic">${ic(icConta(c))}</span><span class="txt"><b>${esc(c.nome)}</b><small${al ? ' class="alerta"' : ''}>${v}${n ? n === 1 ? ', última parcela' : `, faltam ${n}` : ''}</small></span><span class="val">${brl(c.v)}</span></button><button class="pagar" data-pagar="${esc(c.id)}" aria-pressed="${c.paga}" aria-label="${c.paga ? 'Desmarcar' : 'Marcar'} ${esc(c.nome)} como paga"><span>${ic('check')}</span></button></li>`;
+  return `<li class="linha${c.paga ? ' paga' : ''}"><button data-conta="${esc(c.id)}"><span class="ic"${tom(icConta(c))}>${ic(icConta(c))}</span><span class="txt"><b>${esc(c.nome)}</b><small${al ? ' class="alerta"' : ''}>${v}${n ? n === 1 ? ', última parcela' : `, faltam ${n}` : ''}</small></span><span class="val">${brl(c.v)}</span></button><button class="pagar" data-pagar="${esc(c.id)}" aria-pressed="${c.paga}" aria-label="${c.paga ? 'Desmarcar' : 'Marcar'} ${esc(c.nome)} como paga"><span>${ic('check')}</span></button></li>`;
 }
-const linhaSolta = c => `<li class="linha"><button data-ir="extrato" data-mes="${somaMes(S.mes, -1)}"><span class="ic">${ic('credit-card')}</span><span class="txt"><b>${c.nome}</b><small>Compras no crédito anotadas</small></span><span class="val">${brl(c.v)}</span></button><button class="pagar" data-pagar="" aria-pressed="false" aria-label="Marcar a fatura como paga"><span>${ic('check')}</span></button></li>`;
+const linhaSolta = c => `<li class="linha"><button data-ir="extrato" data-mes="${somaMes(S.mes, -1)}"><span class="ic"${tom('credit-card')}>${ic('credit-card')}</span><span class="txt"><b>${c.nome}</b><small>Compras no crédito anotadas</small></span><span class="val">${brl(c.v)}</span></button><button class="pagar" data-pagar="" aria-pressed="false" aria-label="Marcar a fatura como paga"><span>${ic('check')}</span></button></li>`;
 function linhaGasto(g) {
   const c = cat(g), sub = [g.desc ? c.r : '', g.pag === 'cartao' ? (g.parcelas ? `${g.parcelas}x no crédito` : 'Crédito') : ''].filter(Boolean).join(', ');
-  return `<li class="linha"><button data-gasto="${esc(g.id)}"><span class="ic${g.tipo === 'entra' ? ' entra' : ''}">${ic(c.i)}</span><span class="txt"><b>${esc(nomeGasto(g))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="val ${g.tipo === 'entra' ? 'v-entra' : 'v-sai'}">${g.tipo === 'entra' ? '+ ' : '− '}${brl(g.valor)}</span></button></li>`;
+  return `<li class="linha"><button data-gasto="${esc(g.id)}"><span class="ic${g.tipo === 'entra' ? ' entra' : ''}"${tom(c.i)}>${ic(c.i)}</span><span class="txt"><b>${esc(nomeGasto(g))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="val ${g.tipo === 'entra' ? 'v-entra' : 'v-sai'}">${g.tipo === 'entra' ? '+ ' : '− '}${brl(g.valor)}</span></button></li>`;
 }
 function linhaDica(d, grave) {
   const a = d.acao, at = a ? ` ${a.t === 'fatura' ? 'data-acao="nova-fatura"' : `data-ir="${a.t === 'mes' ? 'inicio' : a.t}"`}${a.m ? ` data-mes="${a.m}"` : ''}${a.cat ? ` data-cat="${esc(a.cat)}"` : ''}${a.ancora ? ` data-ancora="${a.ancora}"` : ''}` : '';
-  return `<article class="dica"><span class="ic${grave || d.peso >= 88 ? ' grave' : ''}">${ic(d.icone)}</span><h3>${esc(d.titulo)}</h3><button class="tira" data-tira="${d.id}" aria-label="Dispensar esta sugestão">${ic('x')}</button><p>${esc(d.texto)}</p>${a ? `<button class="link"${at}>${esc(a.r)}</button>` : ''}</article>`;
+  return `<article class="dica"><span class="ic${grave || d.peso >= 88 ? ' grave' : ''}"${tom(d.icone)}>${ic(d.icone)}</span><h3>${esc(d.titulo)}</h3><button class="tira" data-tira="${d.id}" aria-label="Dispensar esta sugestão">${ic('x')}</button><p>${esc(d.texto)}</p>${a ? `<button class="link"${at}>${esc(a.r)}</button>` : ''}</article>`;
 }
 const titulo = (t, bot) => `<div class="tit"><h2>${t}</h2>${bot || ''}</div>`;
 
@@ -121,12 +125,12 @@ function telaInicio(R, hj) {
   const velha = !Dados.nuvem && D.gastos.length + D.contas.length >= 15 && Date.now() - (D.ajustes.copiaEm || 0) > 30 * 864e5;
   const prox = [...l, ...(s ? [s] : [])].slice(0, 3);
   $('tela').innerHTML =
-    (instalar.mostra() ? `<section class="larga"><article class="dica"><span class="ic">${ic('smartphone')}</span><h3>Coloque o app na tela do celular</h3><button class="tira" data-acao="instalar-nao" aria-label="Dispensar">${ic('x')}</button><p>${instalar.texto()}</p>${instalar.pedido ? '<button class="link" data-acao="instalar">Instalar agora</button>' : ''}</article></section>` : '') +
-    (rep.length ? `<section class="larga">${titulo('Repetir com um toque')}<div class="repete">${rep.map(g => `<button data-repete="${esc(g.id)}">${ic(cat(g).i)}<span>${esc(nomeGasto(g))}</span><small>${brl(g.valor)}</small></button>`).join('')}</div></section>` : '') +
+    (instalar.mostra() ? `<section class="larga"><article class="dica"><span class="ic"${tom('smartphone')}>${ic('smartphone')}</span><h3>Coloque o app na tela do celular</h3><button class="tira" data-acao="instalar-nao" aria-label="Dispensar">${ic('x')}</button><p>${instalar.texto()}</p>${instalar.pedido ? '<button class="link" data-acao="instalar">Instalar agora</button>' : ''}</article></section>` : '') +
+    (rep.length ? `<section class="larga">${titulo('Repetir com um toque')}<div class="repete">${rep.map(g => `<button data-repete="${esc(g.id)}"><span class="ic"${tom(cat(g).i)}>${ic(cat(g).i)}</span><span>${esc(nomeGasto(g))}</span><small>${brl(g.valor)}</small></button>`).join('')}</div></section>` : '') +
     `<section>${titulo('Próximas contas', tem || s ? '<button data-ir="contas">Ver todas</button>' : '')}${prox.length ? `<ul>${prox.map(c => c.solta ? linhaSolta(c) : linhaConta(c, S.mes, hj)).join('')}</ul>` : tem ? `<p class="vazio">Todas as contas de ${nm} estão pagas.</p>` : `<p class="vazio">Cadastre aluguel, luz, parcelas e cartão uma vez só. Elas se repetem todo mês.<button class="link" data-acao="nova-conta">Cadastrar conta</button></p>`}</section>` +
     (dica ? `<section>${titulo('Para melhorar', dc.length > 1 ? `<button data-ir="analise">Ver as ${dc.length}</button>` : '')}${linhaDica(dica)}</section>` : '') +
     `<section>${titulo('Últimos gastos', ult.length ? '<button data-ir="extrato">Ver todos</button>' : '')}${ult.length ? `<ul>${ult.map(linhaGasto).join('')}</ul>` : `<p class="vazio">Nada anotado em ${nm}. Toque em <b>Foto</b> para ler um comprovante ou em <b>Anotar</b> para digitar o valor.</p>`}</section>` +
-    (velha ? `<section><article class="dica"><span class="ic">${ic('shield-check')}</span><h3>Guarde uma cópia dos seus dados</h3><button class="tira" data-acao="copia-depois" aria-label="Dispensar">${ic('x')}</button><p>Tudo está só neste aparelho. Com uma cópia, você não perde nada se trocar de celular.</p><button class="link" data-acao="guardar">Guardar cópia</button></article></section>` : '');
+    (velha ? `<section><article class="dica"><span class="ic"${tom('shield-check')}>${ic('shield-check')}</span><h3>Guarde uma cópia dos seus dados</h3><button class="tira" data-acao="copia-depois" aria-label="Dispensar">${ic('x')}</button><p>Tudo está só neste aparelho. Com uma cópia, você não perde nada se trocar de celular.</p><button class="link" data-acao="guardar">Guardar cópia</button></article></section>` : '');
 }
 const maisNovo = (a, b) => b.data.localeCompare(a.data) || b.criado - a.criado;
 
@@ -135,7 +139,7 @@ function telaContas(R, hj) {
   const l = aPagar(R), ab = l.filter(c => !c.paga), pg = l.filter(c => c.paga), s = faturaSolta(R), en = R.contas.filter(c => c.tipo === 'entra').sort((a, b) => b.v - a.v);
   const abertas = ab.filter(c => c.tipo === 'cartao' && !c.fechada).length;
   $('tela').innerHTML = `<section><button class="botao" data-acao="nova-conta">${ic('plus')}Nova conta</button></section>` +
-    (ab.length || s ? `<section>${titulo('A pagar')}<ul>${ab.map(c => linhaConta(c, S.mes, hj)).join('')}${s ? linhaSolta(s) : ''}${R.somadas && !s ? `<li class="linha"><button data-ir="extrato" data-mes="${somaMes(S.mes, -1)}"><span class="ic">${ic('shopping-bag')}</span><span class="txt"><b>Compras no crédito</b><small>Somam à fatura até você marcar como paga</small></span><span class="val">${brl(R.somadas)}</span></button></li>` : ''}</ul></section>`
+    (ab.length || s ? `<section>${titulo('A pagar')}<ul>${ab.map(c => linhaConta(c, S.mes, hj)).join('')}${s ? linhaSolta(s) : ''}${R.somadas && !s ? `<li class="linha"><button data-ir="extrato" data-mes="${somaMes(S.mes, -1)}"><span class="ic"${tom('shopping-bag')}>${ic('shopping-bag')}</span><span class="txt"><b>Compras no crédito</b><small>Somam à fatura até você marcar como paga</small></span><span class="val">${brl(R.somadas)}</span></button></li>` : ''}</ul></section>`
       : l.length ? `<section>${titulo('A pagar')}<p class="vazio">Nada pendente em ${nomeMes(S.mes, S.mes)}.</p></section>` : `<section><p class="vazio">Cadastre cada conta uma vez só. Ela aparece todo mês, e você marca como paga com um toque.</p></section>`) +
     (pg.length ? `<section>${titulo('Pagas')}<ul>${pg.map(c => linhaConta(c, S.mes, hj)).join('')}</ul></section>` : '') +
     `<section>${titulo('O que entra', '<button data-acao="nova-entrada">Adicionar</button>')}${en.length ? `<ul>${en.map(c => {
@@ -179,12 +183,12 @@ function telaAnalise(R, hj) {
   }
 
   /* para onde vai */
-  const gr = [['Contas fixas', R.fixas, 'contas'], ['Parcelas e empréstimos', R.dividas, 'contas'], ['Cartões', R.cartoes, 'contas'], ['Dia a dia, à vista', R.avista, 'extrato']].filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
-  if (gr.length) fig('a-grupos', `${titulo('Para onde vai o dinheiro')}<p class="achado">${R.entra ? `${gr[0][0]} ${/s$/.test(gr[0][0].split(',')[0]) ? 'são' : 'é'} o que mais pesa em ${nm}.` : `Total de ${brl(R.sai)} em ${nm}.`}</p>${Graf.barras(gr.map(x => ({ nome: x[0], v: x[1], ir: ` data-ir="${x[2]}"`, nota: R.entra ? `${Math.round(x[1] / R.entra * 100)}% do que entra` : '' })))}`);
+  const gr = [['Contas fixas', R.fixas, 'contas', '#4f5bd5'], ['Parcelas e empréstimos', R.dividas, 'contas', '#e8590c'], ['Cartões', R.cartoes, 'contas', '#b5289a'], ['Dia a dia, à vista', R.avista, 'extrato', '#0a9e8f']].filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  if (gr.length) fig('a-grupos', `${titulo('Para onde vai o dinheiro')}<p class="achado">${R.entra ? `${gr[0][0]} ${/s$/.test(gr[0][0].split(',')[0]) ? 'são' : 'é'} o que mais pesa em ${nm}.` : `Total de ${brl(R.sai)} em ${nm}.`}</p>${Graf.barras(gr.map(x => ({ nome: x[0], v: x[1], tom: x[3], ir: ` data-ir="${x[2]}"`, nota: R.entra ? `${Math.round(x[1] / R.entra * 100)}% do que entra` : '' })))}`);
 
   /* categorias do dia a dia */
   const pc = Object.entries(Calc.porCategoria(D, m)).sort((a, b) => b[1] - a[1]), tc = pc.reduce((t, x) => t + x[1], 0);
-  if (pc.length) fig('a-cats', `${titulo('Gastos do dia a dia')}<p class="achado">${CATS[pc[0][0]].r} fica com ${Math.round(pc[0][1] / tc * 100)}% dos ${brl(tc)} anotados.</p>${Graf.barras(pc.map(([k, v]) => ({ nome: CATS[k].r, v, ir: ` data-ir="extrato" data-cat="${esc(k)}"`, nota: '' })))}`);
+  if (pc.length) fig('a-cats', `${titulo('Gastos do dia a dia')}<p class="achado">${CATS[pc[0][0]].r} fica com ${Math.round(pc[0][1] / tc * 100)}% dos ${brl(tc)} anotados.</p>${Graf.barras(pc.map(([k, v]) => ({ nome: CATS[k].r, v, tom: corDe(CATS[k].i), ir: ` data-ir="extrato" data-cat="${esc(k)}"`, nota: '' })))}`);
 
   /* ritmo */
   const av = D.gastos.filter(g => g.tipo === 'sai' && g.pag !== 'cartao' && mesDe(g.data) === m), lim = r2(R.entra - R.fixas - R.dividas - R.cartoes), nd = diasNoMes(m), ate = m === at ? +hj.slice(8) : m < at ? nd : 0;
@@ -203,7 +207,7 @@ function telaAnalise(R, hj) {
     if (!l.some(x => x.m === S.div)) S.div = m;
     desenhos.div = W => { const x = l.find(y => y.m === S.div); return `<div class="leitura" aria-live="polite"><div>Parcelas em ${nomeMes(x.m, m)}<b>${brl(x.v)}</b></div></div>` + Graf.colunas({ id: 'gd', W, H: 170, sel: S.div, cores: ['c-sai'], nome: 'Total de parcelas por mês', itens: l.map(y => ({ id: y.m, rot: mesCurto(y.m, y.m), v: [y.v], dica: `${nomeMes(y.m, m)}: ${brl(y.v)}` })) }); };
     const tf = comFim.reduce((t, x) => t + x.total, 0), fim = l[l.length - 1];
-    fig('a-dividas', `${titulo('Quando as parcelas acabam')}<p class="achado">${comFim.length ? `Faltam ${brl(tf)} nas que têm data para acabar.${fim.v < l[0].v ? ` Em ${nomeMes(fim.m, m)}, o peso por mês cai de ${brl0(l[0].v)} para ${brl0(fim.v)}.` : ''}` : 'Nenhuma parcela tem data para acabar. Toque nelas em Contas para informar.'}</p><div class="desenho" data-g="div"></div><ul>${dv.map(x => `<li class="linha"><button data-conta="${esc(x.c.id)}"><span class="ic">${ic(icConta(x.c))}</span><span class="txt"><b>${esc(x.c.nome)}</b><small>${x.fim ? `${x.faltam === 1 ? 'Última parcela' : `Faltam ${x.faltam}`}, até ${nomeMes(x.fim, m)}` : 'Toque para informar quando acaba'}</small></span><span class="val">${x.fim ? brl(x.total) : brl(valorEm(x.c, m))}<small>${x.fim ? 'no total' : 'por mês'}</small></span></button></li>`).join('')}</ul>`);
+    fig('a-dividas', `${titulo('Quando as parcelas acabam')}<p class="achado">${comFim.length ? `Faltam ${brl(tf)} nas que têm data para acabar.${fim.v < l[0].v ? ` Em ${nomeMes(fim.m, m)}, o peso por mês cai de ${brl0(l[0].v)} para ${brl0(fim.v)}.` : ''}` : 'Nenhuma parcela tem data para acabar. Toque nelas em Contas para informar.'}</p><div class="desenho" data-g="div"></div><ul>${dv.map(x => `<li class="linha"><button data-conta="${esc(x.c.id)}"><span class="ic"${tom(icConta(x.c))}>${ic(icConta(x.c))}</span><span class="txt"><b>${esc(x.c.nome)}</b><small>${x.fim ? `${x.faltam === 1 ? 'Última parcela' : `Faltam ${x.faltam}`}, até ${nomeMes(x.fim, m)}` : 'Toque para informar quando acaba'}</small></span><span class="val">${x.fim ? brl(x.total) : brl(valorEm(x.c, m))}<small>${x.fim ? 'no total' : 'por mês'}</small></span></button></li>`).join('')}</ul>`);
   }
 
   /* dias da semana */
@@ -305,7 +309,7 @@ function pintarGasto() {
   const fat = nomeMes(somaMes(mesDe(g.data), 1), mesDe(g.data)), nx = g.v.c / 100;
   const aj = g.alerta || (cred ? (g.parcelas > 1 && nx ? `${g.parcelas}x de ${brl(Calc.parcela({ valor: nx, parcelas: g.parcelas }, 1))}, a partir de ${fat}` : `Entra na fatura de ${fat}`) : comBotao() ? '' : g.v.c ? 'Toque na categoria para salvar' : 'Digite o valor e toque na categoria');
   $('g-ajuda').textContent = aj; $('g-ajuda').classList.toggle('alerta', !!g.alerta);
-  $('g-cats').innerHTML = Object.keys(C).map(k => `<button type="button" data-cat-g="${esc(k)}" aria-pressed="${g.cat === k}"><span class="ic${sai ? '' : ' entra'}">${ic(C[k].i)}</span>${C[k].r}</button>`).join('');
+  $('g-cats').innerHTML = Object.keys(C).map(k => `<button type="button" data-cat-g="${esc(k)}" aria-pressed="${g.cat === k}"><span class="ic${sai ? '' : ' entra'}"${tom(C[k].i)}>${ic(C[k].i)}</span>${C[k].r}</button>`).join('');
   $('g-apagar').hidden = !g.orig;
   const s = $('g-salvar'); s.hidden = !comBotao(); s.disabled = !g.v.c || !g.cat;
   s.textContent = !g.v.c ? 'Digite o valor' : !g.cat ? 'Escolha a categoria' : g.orig ? 'Salvar alterações' : `Salvar em ${C[g.cat] ? C[g.cat].r : 'Outros'}`;
@@ -510,7 +514,7 @@ let renda = { c: 0, novo: true };
 const TIPICAS = [['Aluguel', 'fixa'], ['Luz', 'fixa'], ['Água', 'fixa'], ['Internet', 'fixa'], ['Celular', 'fixa'], ['Cartão de crédito', 'cartao'], ['Empréstimo', 'divida'], ['Escola', 'fixa'], ['Carro ou moto', 'divida'], ['Academia', 'fixa'], ['Streaming', 'fixa'], ['Outra', 'fixa']];
 const passo = id => { S.guia = id; for (const x of ['instalar', 'renda', 'contas']) $('guia-' + x).hidden = x !== id; $('guia').hidden = !id; $('app').hidden = !!id; $('porta').hidden = true; scrollTo(0, 0); };
 function guiaContas() {
-  $('c-grade').innerHTML = TIPICAS.map(([n, t]) => { const cs = D.contas.filter(c => n === 'Outra' ? c.tipo !== 'entra' && !TIPICAS.some(x => x[0] === c.nome) : c.nome === n), v = cs.reduce((s, c) => s + c.valor, 0); return `<button data-tipica="${esc(n)}" data-t="${t}"${cs.length ? ' class="tem"' : ''}><span class="ic">${ic(cs.length ? 'check' : n === 'Outra' ? 'plus' : icConta({ nome: n, tipo: t }))}</span><span>${esc(n)}</span>${v ? `<small>${brl0(v)}</small>` : ''}</button>`; }).join('');
+  $('c-grade').innerHTML = TIPICAS.map(([n, t]) => { const cs = D.contas.filter(c => n === 'Outra' ? c.tipo !== 'entra' && !TIPICAS.some(x => x[0] === c.nome) : c.nome === n), v = cs.reduce((s, c) => s + c.valor, 0); return `<button data-tipica="${esc(n)}" data-t="${t}"${cs.length ? ' class="tem"' : ''}><span class="ic"${tom(cs.length ? 'check' : n === 'Outra' ? 'plus' : icConta({ nome: n, tipo: t }))}>${ic(cs.length ? 'check' : n === 'Outra' ? 'plus' : icConta({ nome: n, tipo: t }))}</span><span>${esc(n)}</span>${v ? `<small>${brl0(v)}</small>` : ''}</button>`; }).join('');
   $('c-ok').textContent = D.contas.some(c => c.tipo !== 'entra') ? 'Ver meu mês' : 'Fazer isso depois';
 }
 teclado($('r-teclado'), t => { renda = digitar(renda, t); mostrarValor($('r-valor'), renda.c); $('r-ok').disabled = !renda.c; });
